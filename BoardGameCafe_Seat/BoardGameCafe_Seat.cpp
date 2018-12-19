@@ -1,21 +1,94 @@
-﻿// BoardGameCafe_Seat.cpp : 이 파일에는 'main' 함수가 포함됩니다. 거기서 프로그램 실행이 시작되고 종료됩니다.
-//
+﻿// 20181521 김의중 / 기말 과제 / 좌석 예약 프로그램
 
 #include "pch.h"
+#include "Seat.h"
 #include <iostream>
+#include <string>
 
-int main()
+
+//Setter Function
+void Seat::setLine(std::string line) { this->line = line; };
+void Seat::setName(std::string name) { this->name = name; };
+void Seat::setNext(Seat* next) { this->next = next; };
+
+//Getter Function
+std::string Seat::getLine() { return line; };
+std::string Seat::getName() { return name; };
+Seat* Seat::getNext() { return next; };
+
+//기능 함수
+void Seat::SeatAdd(std::string line, std::string name)
 {
-    std::cout << "Hello World!\n"; 
-}
+	Seat *seat = new Seat;
 
-// 프로그램 실행: <Ctrl+F5> 또는 [디버그] > [디버깅하지 않고 시작] 메뉴
-// 프로그램 디버그: <F5> 키 또는 [디버그] > [디버깅 시작] 메뉴
+	if (head == NULL)     //head,last pointer setting
+	{
+		head = seat;
+		last = seat;
+	}
+	else   //pointing next customer
+	{
+		last->setNext(seat);
+		last = seat;
+	}
 
-// 시작을 위한 팁: 
-//   1. [솔루션 탐색기] 창을 사용하여 파일을 추가/관리합니다.
-//   2. [팀 탐색기] 창을 사용하여 소스 제어에 연결합니다.
-//   3. [출력] 창을 사용하여 빌드 출력 및 기타 메시지를 확인합니다.
-//   4. [오류 목록] 창을 사용하여 오류를 봅니다.
-//   5. [프로젝트] > [새 항목 추가]로 이동하여 새 코드 파일을 만들거나, [프로젝트] > [기존 항목 추가]로 이동하여 기존 코드 파일을 프로젝트에 추가합니다.
-//   6. 나중에 이 프로젝트를 다시 열려면 [파일] > [열기] > [프로젝트]로 이동하고 .sln 파일을 선택합니다.
+	seat->setLine(line); seat->setName(name);
+};
+void Seat::SeatList()
+{
+	Seat *seat = NULL;
+	while (true)
+	{
+		if (seat == NULL) // seat초기값 설정
+			seat = head;
+		std::cout << "자리 : " << seat->getLine() << "\t이름 : " << seat->getName() << std::endl;
+		if (seat->getNext() == NULL)// 마지막 노드에 도달하면 함수 종료
+			return;
+		seat = seat->getNext();
+	}
+};
+void Seat::SeatSearch(std::string searchStr, std::string mod)
+{
+	std::string(Seat::*func)() = NULL;//멤버함수포인터사용
+	if (mod == "line" || mod == "Line")
+		func = &Seat::getLine;
+	else if (mod == "name" || mod == "Name")
+		func = &Seat::getName;
+	Seat *seat = NULL;
+	while (true)
+	{
+		if (seat == NULL) // seat초기값 설정
+			seat = head;
+		if (searchStr == (seat->*func)())
+			std::cout << "자리 : " << seat->getLine() << "\t이름 : " << seat->getName() << std::endl;
+		if (seat->getNext() == NULL)// 마지막 노드에 도달하면 함수 종료
+			return;
+		seat = seat->getNext();
+	}
+};
+void Seat::SeatDelete(std::string searchStr, std::string mod)
+{
+	std::string(Seat::*func)() = NULL; //멤버함수포인터사용
+	if (mod == "line" || mod == "Line")
+		func = &Seat::getLine;
+	else if (mod == "name" || mod == "Name")
+		func = &Seat::getName;
+	Seat *firstIndex, *lastIndex;
+	firstIndex = lastIndex = NULL;
+	while (true)
+	{
+		if (firstIndex == NULL) // customer초기값 설정
+			firstIndex = head;
+		if (searchStr == (firstIndex->*func)())
+		{
+			lastIndex->setNext(firstIndex->getNext());
+			delete firstIndex;
+			return;
+		}
+		if (firstIndex->getNext() == NULL)// 마지막 노드에 도달하면 함수 종료
+			return;
+
+		lastIndex = firstIndex;
+		firstIndex = firstIndex->getNext();
+	}
+};

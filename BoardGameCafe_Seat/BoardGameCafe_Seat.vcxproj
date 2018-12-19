@@ -152,6 +152,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
+    <ClInclude Include="Seat.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BoardGameCafe_Seat.cpp" />
